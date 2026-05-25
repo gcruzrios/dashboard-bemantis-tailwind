@@ -6,6 +6,7 @@ import { useState } from 'react'
 
 const estados = ['', 'cold', 'warm', 'hot', 'appointment']
 const estadoClasses = { cold: 'status-cold', warm: 'status-warm', hot: 'status-hot', appointment: 'status-appointment' }
+const pageSize = 20
 
 function normalizeLeads(data) {
   if (Array.isArray(data)) return data
@@ -17,10 +18,16 @@ export default function Leads() {
   const queryClient = useQueryClient()
   const [filtro, setFiltro] = useState('')
   const [telefono, setTelefono] = useState('')
+  const [page, setPage] = useState(1)
 
   const { data, isLoading, isError } = useQuery({
-    queryKey: ['leads', filtro, telefono],
-    queryFn: () => getLeads({ estado: filtro || undefined, telefono: telefono || undefined }),
+    queryKey: ['leads', filtro, telefono, page],
+    queryFn: () => getLeads({
+      estado: filtro || undefined,
+      telefono: telefono || undefined,
+      skip: (page - 1) * pageSize,
+      limit: pageSize,
+    }),
   })
 
   const mutation = useMutation({
@@ -45,13 +52,27 @@ export default function Leads() {
   }
 
   const leads = normalizeLeads(data)
+  const total = data?.total ?? leads.length
+  const totalPages = Math.max(1, Math.ceil(total / pageSize))
+  const firstResult = total === 0 ? 0 : (page - 1) * pageSize + 1
+  const lastResult = Math.min(page * pageSize, total)
+
+  function handleEstadoChange(event) {
+    setFiltro(event.target.value)
+    setPage(1)
+  }
+
+  function handleTelefonoChange(event) {
+    setTelefono(event.target.value)
+    setPage(1)
+  }
 
   return (
     <div className="page-stack">
       <div className="page-heading">
         <div>
           <p className="eyebrow">CRM</p>
-          <h2 className="text-2xl text-dark dark:text-white">Leads ({data?.total ?? leads.length})</h2>
+          <h2 className="text-2xl text-dark dark:text-white">Leads ({total})</h2>
         </div>
         <button type="button" onClick={() => navigate('/leads/nuevo')} className="btn btn-md inline-flex items-center gap-2">
           <iconify-icon icon="solar:add-circle-linear" />
@@ -64,13 +85,13 @@ export default function Leads() {
           <div className="filters-row">
             <label>
               <span>Estado</span>
-              <select value={filtro} onChange={(event) => setFiltro(event.target.value)}>
+              <select value={filtro} onChange={handleEstadoChange}>
                 {estados.map((estado) => <option key={estado} value={estado}>{estado || 'Todos'}</option>)}
               </select>
             </label>
             <label>
               <span>Telefono</span>
-              <input className="form-control" value={telefono} onChange={(event) => setTelefono(event.target.value)} placeholder="Buscar por telefono" />
+              <input className="form-control" value={telefono} onChange={handleTelefonoChange} placeholder="Buscar por telefono" />
             </label>
           </div>
           {isError && <div className="notice-card">No se pudieron cargar los leads.</div>}
@@ -107,6 +128,32 @@ export default function Leads() {
                 ))}
               </tbody>
             </table>
+          </div>
+          <div className="pagination-row">
+            <p className="pagination-summary">
+              {isLoading ? 'Cargando...' : `Mostrando ${firstResult}-${lastResult} de ${total}`}
+            </p>
+            <div className="pagination-actions">
+              <button
+                type="button"
+                className="icon-action"
+                onClick={() => setPage((value) => Math.max(1, value - 1))}
+                disabled={isLoading || page <= 1}
+                title="Pagina anterior"
+              >
+                <iconify-icon icon="solar:alt-arrow-left-linear" />
+              </button>
+              <span className="pagination-page">Pagina {page} de {totalPages}</span>
+              <button
+                type="button"
+                className="icon-action"
+                onClick={() => setPage((value) => Math.min(totalPages, value + 1))}
+                disabled={isLoading || page >= totalPages}
+                title="Pagina siguiente"
+              >
+                <iconify-icon icon="solar:alt-arrow-right-linear" />
+              </button>
+            </div>
           </div>
         </div>
       </div>

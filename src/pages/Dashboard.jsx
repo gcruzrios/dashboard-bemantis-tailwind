@@ -61,7 +61,9 @@ export default function Dashboard() {
                 {leads.slice(0, 10).map((lead) => (
                   <tr key={lead.id}>
                     <td>#{String(lead.id).padStart(4, '0')}</td>
-                    <td className="font-semibold text-dark dark:text-white">{lead.nombre}</td>
+                    <td>
+                      <Link to={`/leads/${lead.id}/conversaciones`} className="text-primary font-semibold">{lead.nombre}</Link>
+                    </td>
                     <td>{lead.empresa || '-'}</td>
                     <td>{lead.telefono || '-'}</td>
                     <td><span className={`status-pill ${estadoClasses[lead.estado] || ''}`}>{lead.estado || 'cold'}</span></td>
