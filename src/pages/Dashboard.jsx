@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 import { getLeads } from '../api/leads'
+import WhatsAppLink from '../components/WhatsAppLink'
 
 const estados = ['cold', 'warm', 'hot', 'appointment']
 const estadoLabels = { cold: 'Cold', warm: 'Warm', hot: 'Hot', appointment: 'Citas' }
@@ -65,7 +66,7 @@ export default function Dashboard() {
                       <Link to={`/leads/${lead.id}/conversaciones`} className="text-primary font-semibold">{lead.nombre}</Link>
                     </td>
                     <td>{lead.empresa || '-'}</td>
-                    <td>{lead.telefono || '-'}</td>
+                    <td><WhatsAppLink phone={lead.telefono} /></td>
                     <td><span className={`status-pill ${estadoClasses[lead.estado] || ''}`}>{lead.estado || 'cold'}</span></td>
                     <td>{lead.fuente || '-'}</td>
                   </tr>

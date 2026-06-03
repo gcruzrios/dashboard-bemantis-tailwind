@@ -223,6 +223,19 @@ button:disabled {
   word-break: break-word;
 }
 
+.whatsapp-link {
+  align-items: center;
+  color: var(--color-primary);
+  display: inline-flex;
+  font-weight: 700;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.whatsapp-link iconify-icon {
+  font-size: 18px;
+}
+
 .badge-soft,
 .status-pill {
   border-radius: 999px;

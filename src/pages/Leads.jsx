@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import Swal from 'sweetalert2'
 import { deleteLead, getLeads } from '../api/leads'
 import { useState } from 'react'
+import WhatsAppLink from '../components/WhatsAppLink'
 
 const estados = ['', 'cold', 'warm', 'hot', 'appointment']
 const estadoClasses = { cold: 'status-cold', warm: 'status-warm', hot: 'status-hot', appointment: 'status-appointment' }
@@ -99,19 +100,20 @@ export default function Leads() {
             <table className="data-table">
               <thead>
                 <tr>
-                  {['ID', 'Nombre', 'Telefono', 'Fuente', 'Estado', 'Acciones'].map((heading) => <th key={heading}>{heading}</th>)}
+                  {['ID', 'Nombre', 'Empresa', 'Telefono', 'Fuente', 'Estado', 'Acciones'].map((heading) => <th key={heading}>{heading}</th>)}
                 </tr>
               </thead>
               <tbody>
-                {isLoading && <TableMessage colSpan={6} text="Cargando leads..." />}
-                {!isLoading && leads.length === 0 && <TableMessage colSpan={6} text="No hay leads con esos filtros." />}
+                {isLoading && <TableMessage colSpan={7} text="Cargando leads..." />}
+                {!isLoading && leads.length === 0 && <TableMessage colSpan={7} text="No hay leads con esos filtros." />}
                 {leads.map((lead) => (
                   <tr key={lead.id}>
                     <td>#{String(lead.id).padStart(4, '0')}</td>
                     <td>
                       <Link to={`/leads/${lead.id}/conversaciones`} className="text-primary font-semibold">{lead.nombre}</Link>
                     </td>
-                    <td>{lead.telefono || '-'}</td>
+                    <td>{lead.empresa || '-'}</td>
+                    <td><WhatsAppLink phone={lead.telefono} /></td>
                     <td>{lead.fuente || '-'}</td>
                     <td><span className={`status-pill ${estadoClasses[lead.estado] || ''}`}>{lead.estado || 'cold'}</span></td>
                     <td>
