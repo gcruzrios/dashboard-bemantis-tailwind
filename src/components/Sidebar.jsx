@@ -3,10 +3,38 @@ import { NavLink, useNavigate } from 'react-router-dom'
 import { getMe, logout } from '../api/auth'
 import ThemeToggle from './ThemeToggle.jsx'
 
-const navItems = [
-  { path: '/dashboard', label: 'Dashboard', icon: 'solar:widget-linear' },
-  { path: '/leads', label: 'Leads', icon: 'solar:users-group-rounded-linear' },
-  { path: '/perfil', label: 'Mi Perfil', icon: 'solar:user-linear' },
+const navSections = [
+  {
+    caption: 'Principal',
+    items: [
+      { path: '/dashboard', label: 'Dashboard', icon: 'solar:widget-linear' },
+    ],
+  },
+  {
+    caption: 'CRM',
+    items: [
+      { path: '/leads', label: 'Leads', icon: 'solar:users-group-rounded-linear' },
+      { path: '/contactos', label: 'Contactos', icon: 'solar:user-id-linear' },
+    ],
+  },
+  {
+    caption: 'Ventas',
+    items: [
+      { path: '/cotizaciones', label: 'Cotizaciones', icon: 'solar:document-text-linear' },
+    ],
+  },
+  {
+    caption: 'Catálogo',
+    items: [
+      { path: '/servicios', label: 'Servicios', icon: 'solar:bag-linear' },
+    ],
+  },
+  {
+    caption: 'Cuenta',
+    items: [
+      { path: '/perfil', label: 'Mi Perfil', icon: 'solar:user-linear' },
+    ],
+  },
 ]
 
 export default function Sidebar({ open, onClose }) {
@@ -47,21 +75,25 @@ export default function Sidebar({ open, onClose }) {
           <div className="px-6 mt-8 mini-layout">
             <nav className="w-full flex flex-col">
               <ul id="sidebarnav">
-                <div className="caption">
-                  <iconify-icon icon="solar:menu-dots-bold" className="nav-small-cap-icon" />
-                  <span className="hide-menu">Bemantis</span>
-                </div>
-                {navItems.map((item) => (
-                  <li className="sidebar-item" key={item.path}>
-                    <NavLink
-                      to={item.path}
-                      onClick={onClose}
-                      className={({ isActive }) => `sidebar-link dark-sidebar-link ${isActive ? 'active activemenu dark:text-white' : ''}`}
-                    >
-                      <iconify-icon icon={item.icon} className="shrink-0 text-xl" />
-                      <span className="hide-menu shrink-0">{item.label}</span>
-                    </NavLink>
-                  </li>
+                {navSections.map((section) => (
+                  <div key={section.caption}>
+                    <div className="caption">
+                      <iconify-icon icon="solar:menu-dots-bold" className="nav-small-cap-icon" />
+                      <span className="hide-menu">{section.caption}</span>
+                    </div>
+                    {section.items.map((item) => (
+                      <li className="sidebar-item" key={item.path}>
+                        <NavLink
+                          to={item.path}
+                          onClick={onClose}
+                          className={({ isActive }) => `sidebar-link dark-sidebar-link ${isActive ? 'active activemenu dark:text-white' : ''}`}
+                        >
+                          <iconify-icon icon={item.icon} className="shrink-0 text-xl" />
+                          <span className="hide-menu shrink-0">{item.label}</span>
+                        </NavLink>
+                      </li>
+                    ))}
+                  </div>
                 ))}
               </ul>
             </nav>
